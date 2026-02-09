@@ -126,6 +126,31 @@ except that you must specify
 .B \-\-id
 or
 .BR \-\-command .
+.SH EXAMPLES
+Register a script to be called whenever a DLPAR PCI add event is logged:
+.PP
+.nf
+servicelog_notify --add \\
+  --command=/usr/local/bin/pci_hotplug_setup.sh \\
+  --match='refcode="#DLPAR_PCI_ADD"' \\
+  --type=EVENT \\
+  --method=pairs_stdin
+.fi
+.PP
+Register a script to be called for any DLPAR event (PCI, CPU, or memory):
+.PP
+.nf
+servicelog_notify --add \\
+  --command=/usr/local/bin/dlpar_handler.sh \\
+  --match='refcode like "#DLPAR%"' \\
+  --type=EVENT \\
+  --method=pairs_stdin
+.fi
+.PP
+The corresponding DLPAR events are logged by
+.BR slog_common_event (8)
+with refcodes: #DLPAR_PCI_ADD, #DLPAR_PCI_REMOVE, #DLPAR_CPU_ADD,
+#DLPAR_CPU_REMOVE, #DLPAR_MEM_ADD, #DLPAR_MEM_REMOVE.
 .SH AUTHOR
 Written by Michael Strosaker (strosake@austin.ibm.com)
 and Nathan Fontenot (nfont@austin.ibm.com).
@@ -134,4 +159,5 @@ Brad Peters and
 Jim Keniston (jkenisto@us.ibm.com).
 .SH "SEE ALSO"
 .BR servicelog (8),
-.BR log_repair_action (8)
+.BR log_repair_action (8),
+.BR slog_common_event (8)

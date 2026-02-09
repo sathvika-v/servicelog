@@ -1,0 +1,112 @@
+.\"
+.\" Copyright (C) 2008, 2026 International Business Machines
+.\"
+.TH SLOG_COMMON_EVENT 8 "February 2026" Linux "PowerLinux Diagnostic Tools"
+.SH NAME
+slog_common_event \- log informational events to the servicelog database
+.SH SYNOPSIS
+.nf
+\fB/usr/sbin/slog_common_event --event=\fR\fIevent_type\fR [\fIoptions\fR]
+.fi
+.SH DESCRIPTION
+The \fIslog_common_event\fR command logs informational events to the
+servicelog database.  These events include partition migrations, firmware
+updates, OS dumps, and DLPAR (Dynamic Logical Partitioning) operations.
+.PP
+Once logged, events can trigger notification scripts registered via
+.BR servicelog_notify (8).
+.SH OPTIONS
+.TP
+\fB\-\-event=\fR\fIevent_type\fR
+The type of event to log.  Must be one of:
+.RS
+.TP
+.B migration
+Partition migration.  Requires \fB\-\-source\fR and \fB\-\-destination\fR.
+.TP
+.B fw_update
+Firmware update.  Requires \fB\-\-destination\fR; \fB\-\-source\fR is optional.
+.TP
+.B dump_os
+OS dump collection.  Requires \fB\-\-location\fR.
+.TP
+.B dlpar_pci_add
+DLPAR add of a PCI resource (e.g., hot-plug of a PCI card).
+.TP
+.B dlpar_pci_remove
+DLPAR removal of a PCI resource.
+.TP
+.B dlpar_cpu_add
+DLPAR add of CPU resources.
+.TP
+.B dlpar_cpu_remove
+DLPAR removal of CPU resources.
+.TP
+.B dlpar_mem_add
+DLPAR add of memory resources.
+.TP
+.B dlpar_mem_remove
+DLPAR removal of memory resources.
+.RE
+.TP
+\fB\-\-time=\fR\fItime\fR
+Time that the event occurred, in seconds since the Epoch.
+Defaults to the current time.
+.TP
+\fB\-\-source=\fR\fIsource\fR
+Source of migration, or firmware version prior to update.
+.TP
+\fB\-\-destination=\fR\fIdestination\fR
+Destination of migration, or firmware version after update.
+.TP
+\fB\-\-location=\fR\fIpath\fR
+Location of dump data.
+.TP
+\fB\-\-drc_name=\fR\fIname\fR
+DRC (Dynamic Reconfiguration Connector) name identifying the DLPAR
+resource.  Used with dlpar_* events.
+.TP
+\fB\-\-drc_index=\fR\fIindex\fR
+DRC index identifying the DLPAR resource.  Used with dlpar_* events.
+.TP
+\fB\-v\fR or \fB\-\-verbose\fR
+Verbose output.
+.TP
+\fB\-V\fR or \fB\-\-version\fR
+Print version and exit.
+.TP
+\fB\-h\fR or \fB\-\-help\fR
+Print usage information and exit.
+.SH DLPAR EVENTS
+DLPAR events are logged with the following reference codes, which can be
+used in \fBservicelog_notify\fR match strings to trigger notification scripts:
+.PP
+.nf
+  #DLPAR_PCI_ADD       PCI card hot-add
+  #DLPAR_PCI_REMOVE    PCI card removal
+  #DLPAR_CPU_ADD       CPU add
+  #DLPAR_CPU_REMOVE    CPU removal
+  #DLPAR_MEM_ADD       Memory add
+  #DLPAR_MEM_REMOVE    Memory removal
+.fi
+.SH EXAMPLES
+Log a DLPAR PCI add event:
+.PP
+.nf
+slog_common_event --event=dlpar_pci_add \\
+  --drc_name="PCI Slot U7879.001.DQD0184-P1-C3" \\
+  --drc_index=0x40000003 --verbose
+.fi
+.PP
+Register a hook script to run on any PCI hot-add:
+.PP
+.nf
+servicelog_notify --add \\
+  --command=/usr/local/bin/pci_hotplug_setup.sh \\
+  --match='refcode="#DLPAR_PCI_ADD"' \\
+  --type=EVENT --method=pairs_stdin
+.fi
+.SH "SEE ALSO"
+.BR servicelog (8),
+.BR servicelog_notify (8),
+.BR log_repair_action (8)

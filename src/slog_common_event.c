@@ -36,6 +36,8 @@ static struct option long_options[] = {
 	{"source",      required_argument, NULL, 's'},
 	{"destination", required_argument, NULL, 'd'},
 	{"location",    required_argument, NULL, 'l'},
+	{"drc_name",    required_argument, NULL, 'n'},
+	{"drc_index",   required_argument, NULL, 'i'},
 	{"help",        no_argument,       NULL, 'h'},
 	{"verbose",     no_argument,	   NULL, 'v'},
 	{"version",     no_argument,	   NULL, 'V'},
@@ -56,6 +58,12 @@ print_usage(char *cmd)
 	printf("                          migration\n");
 	printf("                          fw_update\n");
 	printf("                          dump_os\n");
+	printf("                          dlpar_pci_add\n");
+	printf("                          dlpar_pci_remove\n");
+	printf("                          dlpar_cpu_add\n");
+	printf("                          dlpar_cpu_remove\n");
+	printf("                          dlpar_mem_add\n");
+	printf("                          dlpar_mem_remove\n");
 	printf("  Other Flags:\n");
 	printf("    --time=<time>      time that the event occured (in\n");
 	printf("                       seconds since Epoch)\n");
@@ -64,6 +72,8 @@ print_usage(char *cmd)
 	printf("    --destination=<d>  destination of migration, or version\n");
 	printf("                       of firmware after update\n");
 	printf("    --location=<path>  location of dump data\n");
+	printf("    --drc_name=<name>  DRC name of the DLPAR resource\n");
+	printf("    --drc_index=<idx>  DRC index of the DLPAR resource\n");
 	printf("    --verbose | -v     verbose output\n");
 	printf("    --version | -V     print version\n");
 	printf("    --help | -h        print this help text and exit\n");
@@ -74,7 +84,7 @@ print_usage(char *cmd)
 int
 main(int argc, char **argv) {
 	int option_index, rc, verbose=0, t=0;
-	char *e=NULL, *s=NULL, *d=NULL, *l=NULL;
+	char *e=NULL, *s=NULL, *d=NULL, *l=NULL, *drc_name=NULL, *drc_index=NULL;
 	char desc[1024];
 	servicelog *slog;
 	struct sl_event event;
@@ -82,7 +92,7 @@ main(int argc, char **argv) {
 
 	for (;;) {
 		option_index = 0;
-		rc = getopt_long(argc, argv, "e:t:s:d:l:hvV", long_options,
+		rc = getopt_long(argc, argv, "e:t:s:d:l:n:i:hvV", long_options,
 				 &option_index);
 
 		if (rc == -1)
@@ -103,6 +113,12 @@ main(int argc, char **argv) {
 			break;
 		case 'l':
 			l = optarg;
+			break;
+		case 'n':
+			drc_name = optarg;
+			break;
+		case 'i':
+			drc_index = optarg;
 			break;
 		case 'v':
 			verbose++;
@@ -206,6 +222,59 @@ main(int argc, char **argv) {
 		event.refcode = "#DUMP_OS";
 		snprintf(desc, 1024, "An OS dump has been collected and is "
 			 "available at %s", l);
+	}
+	else if (!strcmp(e, "dlpar_pci_add")) {
+		event.refcode = "#DLPAR_PCI_ADD";
+		snprintf(desc, 1024,
+			 "DLPAR add of PCI resource completed."
+			 " DRC name: %s DRC index: %s",
+			 drc_name ? drc_name : "<unknown>",
+			 drc_index ? drc_index : "<unknown>");
+	}
+	else if (!strcmp(e, "dlpar_pci_remove")) {
+		event.refcode = "#DLPAR_PCI_REMOVE";
+		snprintf(desc, 1024,
+			 "DLPAR removal of PCI resource completed."
+			 " DRC name: %s DRC index: %s",
+			 drc_name ? drc_name : "<unknown>",
+			 drc_index ? drc_index : "<unknown>");
+	}
+	else if (!strcmp(e, "dlpar_cpu_add")) {
+		event.refcode = "#DLPAR_CPU_ADD";
+		snprintf(desc, 1024,
+			 "DLPAR add of CPU resource completed."
+			 " DRC name: %s DRC index: %s",
+			 drc_name ? drc_name : "<unknown>",
+			 drc_index ? drc_index : "<unknown>");
+	}
+	else if (!strcmp(e, "dlpar_cpu_remove")) {
+		event.refcode = "#DLPAR_CPU_REMOVE";
+		snprintf(desc, 1024,
+			 "DLPAR removal of CPU resource completed."
+			 " DRC name: %s DRC index: %s",
+			 drc_name ? drc_name : "<unknown>",
+			 drc_index ? drc_index : "<unknown>");
+	}
+	else if (!strcmp(e, "dlpar_mem_add")) {
+		event.refcode = "#DLPAR_MEM_ADD";
+		snprintf(desc, 1024,
+			 "DLPAR add of memory resource completed."
+			 " DRC name: %s DRC index: %s",
+			 drc_name ? drc_name : "<unknown>",
+			 drc_index ? drc_index : "<unknown>");
+	}
+	else if (!strcmp(e, "dlpar_mem_remove")) {
+		event.refcode = "#DLPAR_MEM_REMOVE";
+		snprintf(desc, 1024,
+			 "DLPAR removal of memory resource completed."
+			 " DRC name: %s DRC index: %s",
+			 drc_name ? drc_name : "<unknown>",
+			 drc_index ? drc_index : "<unknown>");
+	}
+	else {
+		if (verbose)
+			fprintf(stderr, "Unknown event type: %s\n", e);
+		exit(1);
 	}
 
 	rc = servicelog_open(&slog, 0);

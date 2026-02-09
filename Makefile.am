@@ -17,7 +17,8 @@ ACLOCAL_AMFLAGS = -I m4
 AM_CFLAGS       = -Wall
 
 man_MANS = man/servicelog.8 man/servicelog_notify.8 \
-	   man/log_repair_action.8 man/servicelog_manage.8
+	   man/log_repair_action.8 man/servicelog_manage.8 \
+	   man/slog_common_event.8
 
 bin_PROGRAMS = src/servicelog src/v1_servicelog src/v29_servicelog \
 	       src/servicelog_notify src/log_repair_action \
